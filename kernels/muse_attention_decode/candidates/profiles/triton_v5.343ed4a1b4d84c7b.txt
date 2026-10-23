@@ -1,0 +1,113 @@
+okc run 343ed4a1b4d84c7b on muse_attention_decode
+submission  kernels/muse_attention_decode/candidates/triton_v5.py
+status      ok
+passed      true
+speedup     1.3475528809919546
+speedup_ci  [1.3273395877770753 1.3677661742068337]
+score_us    2794.918146164007
+tests       16/16 passed
+
+scored shapes (µs; speed of light is the reference's bound)
+case                                                         sglang      yours  speedup        sol  
+batch=1 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 1 page=1      20.53       9.64   2.130x       0.11  
+batch=1 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 1 page=1      31.84      28.98   1.099x       4.27  
+batch=16 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 16 page=1 spread=agentic      27.04      11.61   2.329x       1.65  
+batch=16 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 16 page=1 spread=agentic     201.12     131.34   1.531x      63.18  
+batch=32 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 32 page=1 spread=agentic      31.44      17.45   1.802x       3.29  
+batch=32 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 32 page=1 spread=agentic     384.45     246.18   1.562x     126.35  
+batch=1 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 1 page=1 q_len=8      22.96      18.55   1.238x       0.12  
+batch=1 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 1 page=1 q_len=8      36.19      31.26   1.158x       4.28  
+batch=16 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 16 page=1 q_len=8 spread=agentic      29.01      23.00   1.261x       1.86  
+batch=16 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 16 page=1 q_len=8 spread=agentic     205.12     199.12   1.030x      63.39  
+batch=32 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 32 page=1 q_len=8 spread=agentic      34.08      28.48   1.196x       3.72  
+batch=32 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 32 page=1 q_len=8 spread=agentic     389.50     383.36   1.016x     126.78  
+
+profile 0: batch=1 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 1 page=1
+kernel                                                           GPU time  share  calls
+_attn                                                              7.0 µs 100.0%      1
+total                                                              7.0 µs
+
+profile 1: batch=1 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 1 page=1
+kernel                                                           GPU time  share  calls
+_attn                                                             23.7 µs 100.0%      1
+total                                                             23.7 µs
+
+profile 2: batch=16 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 16 page=1 spread=agentic
+kernel                                                           GPU time  share  calls
+_attn                                                              8.4 µs 100.0%      1
+total                                                              8.4 µs
+
+profile 3: batch=16 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 16 page=1 spread=agentic
+kernel                                                           GPU time  share  calls
+_attn                                                            132.0 µs 100.0%      1
+total                                                            132.0 µs
+
+profile 4: batch=32 ctx=80000 dist=soft heads=tp8 layer=sliding load=decode 32 page=1 spread=agentic
+kernel                                                           GPU time  share  calls
+_attn                                                             14.0 µs 100.0%      1
+total                                                             14.0 µs
+
+profile 5: batch=32 ctx=80000 dist=coherent heads=tp8 layer=full load=decode 32 page=1 spread=agentic
+kernel                                                           GPU time  share  calls
+_attn                                                            253.4 µs 100.0%      1
+total                                                            253.4 µs
+
+profile 6: batch=1 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 1 page=1 q_len=8
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...       7.6 µs  44.8%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       3.6 µs  21.1%      1
+_prologue                                                          3.0 µs  17.6%      1
+void flash::prepare_varlen_num_blocks_kernel<1, false>(in...       1.8 µs  10.8%      1
+_epilogue                                                          1.0 µs   5.7%      1
+total                                                             16.9 µs
+
+profile 7: batch=1 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 1 page=1 q_len=8
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...      14.9 µs  53.0%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       7.6 µs  26.9%      1
+void flash::prepare_varlen_num_blocks_kernel<1, true>(int...       2.8 µs   9.8%      1
+_prologue                                                          1.9 µs   6.6%      1
+_epilogue                                                          1.0 µs   3.7%      1
+total                                                             28.1 µs
+GPU busy (kernels overlap: PDL or streams)                        26.6 µs
+an overlapping kernel's time includes any wait for the one before it, so the rows add up to more
+
+profile 8: batch=16 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 16 page=1 q_len=8 spread=agentic
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...      10.8 µs  51.1%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       4.0 µs  19.0%      1
+_prologue                                                          3.4 µs  16.0%      1
+void flash::prepare_varlen_num_blocks_kernel<1, false>(in...       1.8 µs   8.4%      1
+_epilogue                                                          1.2 µs   5.6%      1
+total                                                             21.2 µs
+GPU busy (kernels overlap: PDL or streams)                        19.8 µs
+an overlapping kernel's time includes any wait for the one before it, so the rows add up to more
+
+profile 9: batch=16 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 16 page=1 q_len=8 spread=agentic
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...     192.9 µs  94.3%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       4.2 µs   2.0%      1
+void flash::prepare_varlen_num_blocks_kernel<1, true>(int...       3.1 µs   1.5%      1
+_prologue                                                          2.8 µs   1.4%      1
+_epilogue                                                          1.5 µs   0.8%      1
+total                                                            204.5 µs
+
+profile 10: batch=32 ctx=80000 dist=soft heads=tp8 layer=sliding load=verify 32 page=1 q_len=8 spread=agentic
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...      14.9 µs  58.6%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       4.0 µs  15.9%      1
+_prologue                                                          3.3 µs  13.1%      1
+void flash::prepare_varlen_num_blocks_kernel<2, false>(in...       1.8 µs   6.9%      1
+_epilogue                                                          1.4 µs   5.4%      1
+total                                                             25.4 µs
+GPU busy (kernels overlap: PDL or streams)                        23.9 µs
+an overlapping kernel's time includes any wait for the one before it, so the rows add up to more
+
+profile 11: batch=32 ctx=80000 dist=coherent heads=tp8 layer=full load=verify 32 page=1 q_len=8 spread=agentic
+kernel                                                           GPU time  share  calls
+void cutlass::device_kernel<flash::enable_sm90_or_later<f...     372.5 µs  96.8%      1
+void cutlass::device_kernel<flash::FlashAttnFwdCombine<cu...       4.3 µs   1.1%      1
+void flash::prepare_varlen_num_blocks_kernel<2, true>(int...       3.5 µs   0.9%      1
+_prologue                                                          2.9 µs   0.8%      1
+_epilogue                                                          1.7 µs   0.4%      1
+total                                                            384.8 µs
