@@ -206,3 +206,24 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# secrets: never commit (Verda API credentials live in .config/verda/secrets.json)
+/.config/
+**/secrets.json
+**/credentials.json
+*.pem
+.env
+.env.*
+
+# local knowledge base, refs, notes and task tracker (never pushed)
+/docs/
+/tasks/
+
+# agentic harness (local only for now): runners, judge mirror, artifacts, agent prompts/notes
+/tools/
+/harness/
+/runs/
+/AGENTS.md
+/kernels/*/frontier/
+/kernels/*/PROMPT.md
+/kernels/*/NOTES.md
